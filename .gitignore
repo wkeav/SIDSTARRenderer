@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# FAA CIFP data is downloaded separately and should not be committed.
+Data/**/FAACIFP18
+Data/**/*.DAT
+# Entire downloaded CIFP cycle folders (FAA PDFs/xlsx come with them)
+Data/CIFP_*/
+
+# macOS
+.DS_Store

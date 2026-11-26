@@ -1,0 +1,95 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SIDSTARRenderer.ViewModels"
+        xmlns:models="using:SIDSTARRenderer.Models"
+        xmlns:mapsui="using:Mapsui.UI.Avalonia"
+        x:Class="SIDSTARRenderer.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="SID/STAR Procedure Renderer"
+        Width="1500" Height="820">
+
+  <Grid RowDefinitions="Auto,*" Margin="10">
+
+    <!-- Header: CIFP file path + Load -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="CIFP file:" VerticalAlignment="Center" />
+        <TextBox Text="{Binding CifpFilePath}" Width="420" VerticalAlignment="Center" />
+        <Button Content="Load" Command="{Binding LoadCommand}" IsEnabled="{Binding !IsLoading}" />
+        <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" Foreground="Gray" />
+      </StackPanel>
+    </Grid>
+
+    <!-- Body: airports | procedures | transitions | legs | map -->
+    <Grid Grid.Row="1" ColumnDefinitions="220,240,150,260,*">
+
+      <!-- Airports -->
+      <DockPanel Grid.Column="0" Margin="0,0,10,0">
+        <TextBlock DockPanel.Dock="Top" Text="Airports" FontWeight="Bold" Margin="0,0,0,4" />
+        <TextBox DockPanel.Dock="Top" Watermark="Search ICAO..." Text="{Binding AirportSearchText}" Margin="0,0,0,4" />
+        <ListBox ItemsSource="{Binding FilteredAirports}"
+                 SelectedItem="{Binding SelectedAirport}" />
+      </DockPanel>
+
+      <!-- SIDs / STARs -->
+      <DockPanel Grid.Column="1" Margin="0,0,10,0">
+        <TextBlock DockPanel.Dock="Top" Text="SIDs" FontWeight="Bold" Margin="0,0,0,4" />
+        <ListBox DockPanel.Dock="Top" Height="280" ItemsSource="{Binding Sids}"
+                 SelectedItem="{Binding SelectedProcedure}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="models:Procedure">
+              <TextBlock Text="{Binding Name}" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock DockPanel.Dock="Top" Text="STARs" FontWeight="Bold" Margin="0,10,0,4" />
+        <ListBox ItemsSource="{Binding Stars}"
+                 SelectedItem="{Binding SelectedProcedure}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="models:Procedure">
+              <TextBlock Text="{Binding Name}" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <!-- Runway / enroute transitions -->
+      <DockPanel Grid.Column="2" Margin="0,0,10,0">
+        <TextBlock DockPanel.Dock="Top" Text="Runway" FontWeight="Bold" Margin="0,0,0,4" />
+        <ListBox DockPanel.Dock="Top" Height="280" ItemsSource="{Binding RunwayTransitions}"
+                 SelectedItem="{Binding SelectedRunwayTransition}" />
+        <TextBlock DockPanel.Dock="Top" Text="Enroute transition" FontWeight="Bold" Margin="0,10,0,4" />
+        <ListBox ItemsSource="{Binding EnrouteTransitions}"
+                 SelectedItem="{Binding SelectedEnrouteTransition}" />
+      </DockPanel>
+
+      <!-- Legs -->
+      <DockPanel Grid.Column="3" Margin="0,0,10,0">
+        <TextBlock DockPanel.Dock="Top" Text="{Binding LegsHeader}" FontWeight="Bold" Margin="0,0,0,4" />
+        <ListBox ItemsSource="{Binding Legs}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:LegRowViewModel">
+              <StackPanel Margin="0,3" Spacing="1">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{Binding SequenceNumber}" Width="28" Foreground="Gray" />
+                  <TextBlock Text="{Binding WaypointIdentifier}" FontWeight="SemiBold" Width="62" />
+                  <TextBlock Text="{Binding LegType}" Foreground="Gray" />
+                </StackPanel>
+                <TextBlock Text="{Binding Description}" Foreground="Gray" FontSize="11" Margin="34,0,0,0"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="{Binding AltitudeConstraint}" Foreground="SteelBlue" FontSize="11" Margin="34,0,0,0" />
+                <TextBlock Text="{Binding SpeedConstraint}" Foreground="DarkGreen" FontSize="11" Margin="34,0,0,0" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <!-- Map -->
+      <Border Grid.Column="4" BorderBrush="Gray" BorderThickness="1">
+        <mapsui:MapControl Map="{Binding Map}" />
+      </Border>
+
+    </Grid>
+  </Grid>
+</Window>
